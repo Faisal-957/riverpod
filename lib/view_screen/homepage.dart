@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-final counter = StateProvider<int>((ref) {
-  return 0;
-});
-
 class Homepage extends ConsumerWidget {
-  const Homepage({super.key});
+  Homepage({super.key});
+
+  final counter = StateProvider<int>((ref) {
+    return 0;
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
