@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/legacy.dart';
 class Homepage extends ConsumerWidget {
   Homepage({super.key});
 
-  final counter = StateProvider<int>((ref) {
+  final counter = StateProvider<int>((value) {
     return 0;
   });
 

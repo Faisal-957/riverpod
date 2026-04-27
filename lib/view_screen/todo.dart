@@ -1,58 +1,72 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:flutter_riverpod/legacy.dart';
+import 'package:counter_riverpod/view_screen/model.dart';
+import 'package:counter_riverpod/view_screen/viewmodel.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
-// final todoProvider = StateProvider<List<String>>((ref) => []);
+final todoProvider = StateNotifierProvider<TodoViewModel, List<TodoItem>>(
+  (ref) => TodoViewModel(),
+);
 
-// class TodoScreen extends ConsumerWidget {
-//   TodoScreen({super.key});
+class Todo extends ConsumerWidget {
+  const Todo({super.key});
 
-//   final TextEditingController controller = TextEditingController();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final titleController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final todoList = ref.watch(todoProvider);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: Colors.white,
+        title: Text('Todo App'),
+      ),
+      body: Column(
+        children: [
+          TextFormField(
+            controller: titleController,
+            decoration: InputDecoration(hintText: 'Title'),
+          ),
+          TextFormField(
+            controller: descriptionController,
+            decoration: InputDecoration(hintText: ' Description'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              ref
+                  .read(todoProvider.notifier)
+                  .addtodo(titleController.text, descriptionController.text);
+              titleController.clear();
+              descriptionController.clear();
+            },
 
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final todos = ref.watch(todoProvider);
+            child: Text('Add Todo'),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: todoList.length,
 
-//     return Scaffold(
-//       appBar: AppBar(title: const Text("Todo App")),
-
-//       body: Column(
-//         children: [
-//           Padding(
-//             padding: const EdgeInsets.all(10),
-//             child: TextField(
-//               controller: controller,
-//               decoration: const InputDecoration(
-//                 hintText: "Enter Todo",
-//                 border: OutlineInputBorder(),
-//               ),
-//             ),
-//           ),
-
-//           ElevatedButton(
-//             onPressed: () {
-//               ref.read(todoProvider.notifier).state = [
-//                 ...todos,
-//                 controller.text,
-//               ];
-
-//               controller.clear();
-//             },
-
-//             child: const Text("Add Todo"),
-//           ),
-
-//           Expanded(
-//             child: ListView.builder(
-//               itemCount: todos.length,
-
-//               itemBuilder: (context, index) {
-//                 return ListTile(title: Text(todos[index]));
-//               },
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
+              itemBuilder: (context, index) {
+                final todo = todoList[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(todo.title),
+                    subtitle: Text(todo.description),
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete),
+                      onPressed: () {
+                        ref.read(todoProvider.notifier).deleteTodo(index);
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
